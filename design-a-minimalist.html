@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bruktfunn — Design A: Minimalistisk</title>
+<style>
+  :root {
+    --primary: #2563EB;
+    --primary-dark: #1D4ED8;
+    --secondary: #374151;
+    --accent: #10B981;
+    --bg: #FFFFFF;
+    --bg-subtle: #F9FAFB;
+    --text: #111827;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+
+  /* NAV */
+  .top-nav { background: var(--bg); border-bottom: 1px solid var(--border); padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-weight: 700; font-size: 18px; color: var(--primary); letter-spacing: -0.3px; }
+  .nav-tabs { display: flex; gap: 4px; }
+  .nav-tab { background: none; border: 1px solid var(--border); color: var(--text-muted); padding: 6px 14px; border-radius: var(--radius); cursor: pointer; font-size: 13px; transition: all 0.15s; }
+  .nav-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .nav-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+
+  /* VIEWS */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* LANDING */
+  .hero { padding: 80px 24px 60px; max-width: 900px; margin: 0 auto; text-align: center; }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: var(--text); letter-spacing: -1px; line-height: 1.15; }
+  .hero h1 span { color: var(--primary); }
+  .hero p { margin-top: 16px; font-size: 18px; color: var(--text-muted); max-width: 560px; margin-left: auto; margin-right: auto; }
+  .hero-cta { margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-primary { background: var(--primary); color: white; border: none; padding: 13px 28px; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: none; color: var(--primary); border: 1px solid var(--primary); padding: 13px 28px; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-secondary:hover { background: var(--primary); color: white; }
+  .hero-badge { display: inline-block; background: #EFF6FF; color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #BFDBFE; }
+
+  /* FEATURES */
+  .section { padding: 60px 24px; max-width: 960px; margin: 0 auto; }
+  .section-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); margin-bottom: 8px; }
+  .section-title { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 32px; }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+  .feature-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; background: var(--bg); transition: box-shadow 0.15s, border-color 0.15s; }
+  .feature-card:hover { box-shadow: var(--shadow-md); border-color: var(--primary); }
+  .feature-icon { width: 40px; height: 40px; background: #EFF6FF; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
+  .feature-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .feature-card p { font-size: 14px; color: var(--text-muted); }
+
+  /* PRICING */
+  .pricing-section { background: var(--bg-subtle); padding: 60px 24px; }
+  .pricing-inner { max-width: 960px; margin: 0 auto; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 32px; }
+  .pricing-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; position: relative; transition: box-shadow 0.15s; }
+  .pricing-card:hover { box-shadow: var(--shadow-md); }
+  .pricing-card.popular { border-color: var(--primary); }
+  .popular-badge { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; font-size: 11px; font-weight: 700; padding: 3px 12px; border-radius: 20px; white-space: nowrap; }
+  .tier-name { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+  .tier-price { font-size: 36px; font-weight: 800; color: var(--text); margin: 8px 0 4px; letter-spacing: -1px; }
+  .tier-price span { font-size: 16px; font-weight: 500; color: var(--text-muted); }
+  .tier-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+  .tier-features { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  .tier-features li { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+  .tier-features li::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+  .tier-features li.locked { color: var(--text-muted); }
+  .tier-features li.locked::before { content: '—'; color: var(--border); }
+  .btn-tier { width: 100%; padding: 10px; border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; border: 1px solid var(--primary); background: none; color: var(--primary); }
+  .btn-tier:hover, .btn-tier.primary { background: var(--primary); color: white; }
+
+  /* FOOTER */
+  footer { border-top: 1px solid var(--border); padding: 32px 24px; }
+  .footer-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-logo { font-weight: 700; font-size: 16px; color: var(--primary); }
+  .footer-links { display: flex; gap: 20px; }
+  .footer-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+  .footer-links a:hover { color: var(--primary); }
+  .footer-copy { font-size: 12px; color: var(--text-muted); }
+
+  /* UPLOAD VIEW */
+  .upload-view { max-width: 720px; margin: 0 auto; padding: 32px 24px; }
+  .user-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 24px; }
+  .user-greeting { font-size: 15px; font-weight: 600; }
+  .user-tier { font-size: 12px; padding: 3px 10px; background: #EFF6FF; color: var(--primary); border-radius: 20px; font-weight: 600; border: 1px solid #BFDBFE; }
+  .quota-bar-wrap { margin-top: 4px; }
+  .quota-text { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+  .quota-bar { height: 4px; background: var(--border); border-radius: 2px; width: 180px; }
+  .quota-fill { height: 4px; background: var(--accent); border-radius: 2px; width: 80%; }
+
+  .upload-zone { border: 2px dashed var(--border); border-radius: var(--radius); padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.15s; margin-bottom: 24px; background: var(--bg-subtle); }
+  .upload-zone:hover, .upload-zone.drag-over { border-color: var(--primary); background: #EFF6FF; }
+  .upload-icon { font-size: 40px; margin-bottom: 12px; }
+  .upload-zone h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .upload-zone p { font-size: 13px; color: var(--text-muted); }
+  .upload-zone input[type=file] { display: none; }
+  .preview-grid { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+  .preview-thumb { width: 80px; height: 80px; border-radius: var(--radius); object-fit: cover; border: 1px solid var(--border); display: none; }
+
+  .chat-box { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .chat-header { background: var(--bg-subtle); padding: 12px 16px; font-size: 13px; font-weight: 600; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .chat-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+  .chat-messages { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 80%; }
+  .msg-bot { align-self: flex-start; }
+  .msg-user { align-self: flex-end; }
+  .msg-bubble { padding: 10px 14px; border-radius: var(--radius); font-size: 14px; }
+  .msg-bot .msg-bubble { background: var(--bg-subtle); border: 1px solid var(--border); color: var(--text); }
+  .msg-user .msg-bubble { background: var(--primary); color: white; }
+  .chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+  .chat-input { flex: 1; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; font-size: 14px; outline: none; font-family: inherit; }
+  .chat-input:focus { border-color: var(--primary); }
+  .btn-send { background: var(--primary); color: white; border: none; border-radius: var(--radius); padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-send:hover { background: var(--primary-dark); }
+
+  .analyse-btn-wrap { margin-top: 20px; text-align: right; }
+
+  /* LOADING */
+  .loading-overlay { display: none; text-align: center; padding: 48px 24px; }
+  .loading-overlay.show { display: block; }
+  .spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-steps { display: flex; flex-direction: column; gap: 8px; max-width: 260px; margin: 20px auto 0; }
+  .step-item { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-muted); }
+  .step-item.done { color: var(--accent); }
+  .step-item.done::before { content: '✓'; font-weight: 700; }
+  .step-item.pending::before { content: '·'; font-weight: 700; }
+  .step-item.active::before { content: '→'; color: var(--primary); font-weight: 700; }
+
+  /* RESULT VIEW */
+  .result-view { max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+  .result-header { display: flex; align-items: flex-start; gap: 20px; margin-bottom: 28px; flex-wrap: wrap; }
+  .result-img { width: 100px; height: 100px; border-radius: var(--radius); object-fit: cover; background: var(--bg-subtle); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; }
+  .result-meta { flex: 1; }
+  .result-meta h2 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .result-meta p { font-size: 13px; color: var(--text-muted); }
+
+  .price-block { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+  .price-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 4px; }
+  .price-amount { font-size: 48px; font-weight: 800; color: var(--text); letter-spacing: -2px; line-height: 1; }
+  .price-amount span { font-size: 24px; letter-spacing: -0.5px; }
+  .price-meta { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+  .price-indicator { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; background: #D1FAE5; color: #065F46; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+
+  .chart-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .chart-canvas { width: 100%; height: 120px; position: relative; }
+  svg.chart { width: 100%; height: 120px; }
+
+  .ad-box { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; }
+  .ad-box-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .ad-box h3 { font-size: 14px; font-weight: 700; }
+  .btn-copy { background: none; border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text-muted); transition: all 0.15s; }
+  .btn-copy:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-copy.copied { border-color: var(--accent); color: var(--accent); }
+  .ad-text { font-size: 14px; color: var(--text); background: var(--bg-subtle); border-radius: var(--radius); padding: 14px; line-height: 1.6; border: 1px solid var(--border); }
+
+  .publish-section { margin-bottom: 20px; }
+  .publish-section h3 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .publish-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .btn-publish { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--bg); color: var(--text); transition: all 0.15s; display: flex; align-items: center; gap: 8px; justify-content: center; }
+  .btn-publish:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-publish.disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-publish.disabled:hover { border-color: var(--border); color: var(--text); }
+
+  .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-action { flex: 1; min-width: 140px; padding: 10px 20px; border-radius: var(--radius); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+
+  @media (max-width: 600px) {
+    .nav-tabs { gap: 2px; }
+    .nav-tab { padding: 5px 8px; font-size: 11px; }
+    .hero { padding: 48px 16px 40px; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .footer-inner { flex-direction: column; align-items: flex-start; }
+    .user-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="logo">Bruktfunn</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showView('landing')">Hjem</button>
+    <button class="nav-tab" onclick="showView('upload')">Analyser</button>
+    <button class="nav-tab" onclick="showView('result')">Resultat</button>
+  </div>
+</nav>
+
+<!-- LANDING VIEW -->
+<div id="view-landing" class="view active">
+  <section class="hero">
+    <div class="hero-badge">Gratis å starte • Ingen kortdetaljer</div>
+    <h1>Smart pris på <span>30 sekunder</span></h1>
+    <p>Last opp bilde → få markedspris → publiser på Finn, eBay, Tise</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="showView('upload')">Start gratis (ingen kortdetaljer)</button>
+      <button class="btn-secondary">Se demo</button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-label">Slik fungerer det</div>
+    <div class="section-title">Tre steg til salg</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📷</div>
+        <h3>1. Last opp bilde</h3>
+        <p>Ta bilde av gjenstanden og svar på noen enkle spørsmål fra vår AI-guide.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>2. AI analyserer pris</h3>
+        <p>Vi sammenligner med hundrevis av annonser på tvers av Finn, Tise og eBay.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>3. Publiser med ett klikk</h3>
+        <p>Send annonsen direkte til ønskede markedsplasser og selg raskere.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing-section">
+    <div class="pricing-inner">
+      <div class="section-label">Priser</div>
+      <div class="section-title">Velg din plan</div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="tier-name">Free</div>
+          <div class="tier-price">0 <span>kr</span></div>
+          <div class="tier-desc">2 analyser totalt — prøv oss risikofritt</div>
+          <ul class="tier-features">
+            <li>2 analyser totalt</li>
+            <li>Finn.no markedsdata</li>
+            <li>Basic AI-modell</li>
+            <li class="locked">Tise & eBay</li>
+            <li class="locked">Publisering</li>
+            <li class="locked">Prisvarsler</li>
+          </ul>
+          <button class="btn-tier" onclick="showView('upload')">Kom i gang</button>
+        </div>
+        <div class="pricing-card popular">
+          <div class="popular-badge">Mest populær</div>
+          <div class="tier-name">Pro</div>
+          <div class="tier-price">149 <span>kr/mnd</span></div>
+          <div class="tier-desc">5 analyser per måned for aktive selgere</div>
+          <ul class="tier-features">
+            <li>5 analyser / måned</li>
+            <li>Finn + Tise</li>
+            <li>Basic & Smart-modell</li>
+            <li>Direkte publisering</li>
+            <li>Prisvarsler</li>
+            <li class="locked">eBay auto-publisering</li>
+          </ul>
+          <button class="btn-tier primary">Velg Pro</button>
+        </div>
+        <div class="pricing-card">
+          <div class="tier-name">Max</div>
+          <div class="tier-price">349 <span>kr/mnd</span></div>
+          <div class="tier-desc">20 analyser og alle markedsplasser</div>
+          <ul class="tier-features">
+            <li>20 analyser / måned</li>
+            <li>Finn + Tise + eBay</li>
+            <li>Avansert AI-analyse</li>
+            <li>eBay auto-publisering</li>
+            <li>Prisvarsler</li>
+            <li>Prioritert support</li>
+          </ul>
+          <button class="btn-tier">Velg Max</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">Bruktfunn</div>
+      <div class="footer-links">
+        <a href="#">Om oss</a>
+        <a href="#">Personvern</a>
+        <a href="#">Vilkår</a>
+        <a href="#">Kontakt</a>
+      </div>
+      <div class="footer-copy">© 2025 Bruktfunn AS</div>
+    </div>
+  </footer>
+</div>
+
+<!-- UPLOAD VIEW -->
+<div id="view-upload" class="view">
+  <div class="upload-view">
+    <div class="user-header">
+      <div>
+        <div class="user-greeting">Hei, Sander! 👋</div>
+        <div class="quota-bar-wrap">
+          <div class="quota-text">4 av 5 analyser brukt denne måneden</div>
+          <div class="quota-bar"><div class="quota-fill"></div></div>
+        </div>
+      </div>
+      <div class="user-tier">Pro</div>
+    </div>
+
+    <div id="upload-zone" class="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondrop="handleDrop(event)">
+      <input type="file" id="file-input" accept="image/jpg,image/jpeg,image/png" multiple onchange="handleFiles(this.files)">
+      <div class="upload-icon">📦</div>
+      <h3>Dra bildene her eller klikk for å velge</h3>
+      <p>Aksepterer JPG og PNG, maks 5 MB per bilde</p>
+    </div>
+
+    <div class="preview-grid" id="preview-grid"></div>
+
+    <div id="main-flow">
+      <div class="chat-box">
+        <div class="chat-header">
+          <div class="chat-dot"></div>
+          Bruktfunn AI-guide
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg msg-bot">
+            <div class="msg-bubble">Hei! Har du bilder av merkelappen eller serienummeret? Det hjelper oss å gi en mer nøyaktig pris 🔍</div>
+          </div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="chat-input" placeholder="Skriv her..." onkeydown="handleChatKey(event)">
+          <button class="btn-send" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+
+      <div class="analyse-btn-wrap">
+        <button class="btn-primary" onclick="startAnalysis()" style="padding: 12px 32px; font-size: 15px;">Analyser nå →</button>
+      </div>
+    </div>
+
+    <div class="loading-overlay" id="loading-overlay">
+      <div class="spinner"></div>
+      <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">Analyserer...</div>
+      <div style="font-size: 13px; color: var(--text-muted);">Vi henter markedsdata fra Finn og Tise</div>
+      <div class="loading-steps">
+        <div class="step-item done">Laster opp bilder</div>
+        <div class="step-item active">Analyserer med AI-modell</div>
+        <div class="step-item pending">Henter markedsdata</div>
+        <div class="step-item pending">Genererer annonsetekst</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT VIEW -->
+<div id="view-result" class="view">
+  <div class="result-view">
+    <div class="result-header">
+      <div class="result-img" id="result-img-preview">📱</div>
+      <div class="result-meta">
+        <h2>iPhone 13, 128GB, svart</h2>
+        <p>Analysert nå • Basert på 12 annonser fra Finn og Tise</p>
+      </div>
+    </div>
+
+    <div class="price-block">
+      <div class="price-label">Foreslått salgspris</div>
+      <div class="price-amount"><span>kr</span> 2.499</div>
+      <div class="price-meta">Markedsgjennomsnitt basert på 12 annonser</div>
+      <div class="price-indicator">✓ Realistisk pris</div>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">Prishistorikk — siste 7 dager</div>
+      <svg class="chart" viewBox="0 0 600 120" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="grad1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <!-- Market avg line -->
+        <polyline points="0,60 100,55 200,58 300,50 400,52 500,48 600,50" fill="none" stroke="#E5E7EB" stroke-width="2"/>
+        <!-- My price line -->
+        <polygon points="0,70 100,65 200,60 300,55 400,52 500,48 600,45 600,120 0,120" fill="url(#grad1)"/>
+        <polyline points="0,70 100,65 200,60 300,55 400,52 500,48 600,45" fill="none" stroke="#2563EB" stroke-width="2.5"/>
+        <!-- Dots -->
+        <circle cx="0" cy="70" r="4" fill="#2563EB"/>
+        <circle cx="600" cy="45" r="4" fill="#2563EB"/>
+      </svg>
+      <div style="display:flex;gap:20px;margin-top:8px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:20px;height:2px;background:#2563EB;display:inline-block;"></span>Din analyse</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="width:20px;height:2px;background:#E5E7EB;display:inline-block;"></span>Markedssnitt</div>
+      </div>
+    </div>
+
+    <div class="ad-box">
+      <div class="ad-box-header">
+        <h3>Din annonsetekst</h3>
+        <button class="btn-copy" id="copy-btn" onclick="copyText()">Kopier</button>
+      </div>
+      <div class="ad-text" id="ad-text-content">iPhone 13, 128GB, svart, i meget god stand. Telefonen har minimal bruk og er fri for riper og bulker. Originalt etui og lader medfølger. Ingen lås. Kjøpt i 2022, alt fungerer perfekt. Henvendelser kun på SMS eller chat. Rask levering eller henting i Oslo sentrum.</div>
+    </div>
+
+    <div class="publish-section">
+      <h3>Publiser annonsen</h3>
+      <div class="publish-grid">
+        <button class="btn-publish" onclick="alert('Åpner Finn.no...')">📤 Publiser på Finn</button>
+        <button class="btn-publish" onclick="alert('Åpner Tise...')">📤 Publiser på Tise</button>
+        <button class="btn-publish disabled" title="Tilgjengelig på Max-plan">🤖 Auto-publiser eBay</button>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-action btn-secondary" onclick="showView('upload')">Analyser en til</button>
+      <button class="btn-action btn-primary" onclick="alert('Lagret!')">Lagre analyse</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const idx = {landing:0, upload:1, result:2}[name];
+  document.querySelectorAll('.nav-tab')[idx].classList.add('active');
+}
+
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('drag-over');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+}
+
+function handleFiles(files) {
+  const grid = document.getElementById('preview-grid');
+  grid.innerHTML = '';
+  Array.from(files).forEach(f => {
+    if (!f.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.className = 'preview-thumb';
+      img.style.display = 'block';
+      grid.appendChild(img);
+      document.getElementById('result-img-preview').innerHTML = `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;">`;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+let chatStep = 0;
+const botReplies = [
+  'Takk! Vet du merke, modell eller størrelse? Jo mer info, jo bedre pris 📊',
+  'Perfekt! Trykk "Analyser nå" for å starte prisanalysen.'
+];
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const messages = document.getElementById('chat-messages');
+  const userMsg = document.createElement('div');
+  userMsg.className = 'msg msg-user';
+  userMsg.innerHTML = `<div class="msg-bubble">${val}</div>`;
+  messages.appendChild(userMsg);
+  input.value = '';
+  if (chatStep < botReplies.length) {
+    setTimeout(() => {
+      const botMsg = document.createElement('div');
+      botMsg.className = 'msg msg-bot';
+      botMsg.innerHTML = `<div class="msg-bubble">${botReplies[chatStep]}</div>`;
+      messages.appendChild(botMsg);
+      messages.scrollTop = messages.scrollHeight;
+      chatStep++;
+    }, 600);
+  }
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter') sendChat();
+}
+
+function startAnalysis() {
+  document.getElementById('main-flow').style.display = 'none';
+  document.getElementById('loading-overlay').classList.add('show');
+  setTimeout(() => {
+    document.getElementById('loading-overlay').classList.remove('show');
+    document.getElementById('main-flow').style.display = 'block';
+    showView('result');
+  }, 2800);
+}
+
+function copyText() {
+  const text = document.getElementById('ad-text-content').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Kopiert!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Kopier'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
